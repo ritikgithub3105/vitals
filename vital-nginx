@@ -1,0 +1,112 @@
+# HTTPS server block
+server {
+    listen 443 ssl;
+    server_name onesimulation.org.in www.onesimulation.org.in;
+
+    # SSL certificates (managed by Certbot)
+    ssl_certificate /etc/letsencrypt/live/onesimulation.org.in/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/onesimulation.org.in/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    # Serve static frontend files
+    root /var/www/html/Vitals-project;
+    index index.html;
+
+    location /arduino-data-bp {
+        proxy_pass http://localhost:4000/arduino-data-bp;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+    }
+
+    location /arduino-data-spo2 {
+        proxy_pass http://localhost:4000/arduino-data-spo2;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+    }
+
+    location /arduino-data-pulse {
+        proxy_pass http://localhost:4000/arduino-data-pulse;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+    }
+location /transferData {
+    proxy_pass http://localhost:4000/transferData;
+    proxy_http_version 1.1;
+    proxy_set_header Connection 'keep-alive';
+    proxy_set_header Host $host;
+    # Disable buffering to keep the connection open for SSE
+    proxy_buffering off;
+}
+
+location /student-Pulse-data {
+    proxy_pass http://localhost:4000/student-Pulse-data;
+    proxy_http_version 1.1;
+    proxy_set_header Connection 'keep-alive';
+    proxy_set_header Host $host;
+    proxy_buffering off;
+}
+
+location /student-spo2-data {
+    proxy_pass http://localhost:4000/student-spo2-data;
+    proxy_http_version 1.1;
+    proxy_set_header Connection 'keep-alive';
+    proxy_set_header Host $host;
+    proxy_buffering off;
+}
+
+location /status {
+    proxy_pass http://localhost:4000/status;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection 'upgrade';
+    proxy_set_header Host $host;
+    proxy_cache_bypass $http_upgrade;
+}
+
+    # Reverse proxy for API calls (e.g., /api/login)
+    location /api/ {
+        proxy_pass http://localhost:4000/;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+    }
+
+    # Serve frontend for all other routes (Single Page Application fallback)
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
+
+# HTTP server block
+server {
+    listen 80;
+    server_name onesimulation.org.in www.onesimulation.org.in;
+
+    # Allow Arduino endpoints to be accessed via HTTP without redirection
+    location ~ ^/(arduino-data-bp|arduino-data-spo2|arduino-data-pulse) {
+        proxy_pass http://localhost:4000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+    }
+
+    # Redirect all other HTTP requests to HTTPS
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+

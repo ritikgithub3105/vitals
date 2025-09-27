@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <link rel="stylesheet" type="text/css" href="login.css">
+  <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.14.0/css/all.min.css">
+</head>
+<body>
+  <div class="logo">
+    <img src="./logo2.png" alt="" width="150">
+  </div>
+  <div class="container" id="main">     
+    <div class="sign-up">
+      <form id="signupform">
+        <h1>Create Account</h1>
+        <div class="social-container">
+          <a href="" class="social"><i class="fab fa-facebook-f"></i></a>
+          <a href="" class="social"><i class="fab fa-google-plus-g"></i></a>
+          <a href="" class="social"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+        <p>or use your email for registration</p>
+        <input type="text" id="fullname" name="fullname" placeholder="Full Name" required="">
+        <input type="email" id="email" name="emailid" placeholder="Email-Id" required="">
+        <input type="password" id="password" name="passwords" placeholder="password" required="">
+        <button type="submit" id="signup">Sign Up</button>
+      </form>
+    </div>
+    <div class="sign-in">
+      <form id="signinform">
+        <h1>Sign In</h1>
+        <div class="social-container">
+          <a href="" class="social"><i class="fab fa-facebook-f"></i></a>
+          <a href="" class="social"><i class="fab fa-google-plus-g"></i></a>
+          <a href="" class="social"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+        <p>or use your account</p>
+        <input type="email" id="loginEmail" name="emailid" placeholder="Email-Id" required="">
+        <input type="password" id="loginPassword" name="passwords" placeholder="password" required="">
+        <a onclick="handleClick()" id="forgetPassword">Forget your Password</a>
+        <button type="submit" id="signin">Sign in</button>
+      </form>
+    </div>
+    <div class="overlay-container">
+      <div class="overlay">
+        <div class="overlay-left">
+          <h1>Hello,</h1>
+          <p>Enter your personal details and start journey with us</p>
+          <button id="signIn">Sign In</button>
+        </div>
+        <div class="overlay-right">
+          <h1>Welcome Back!</h1>
+          <p>To keep connected with us please login with your personal info</p>
+          <button id="signUp">Sign Up</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- asad js -->
+  <script type="text/javascript">
+    const signUpButton = document.getElementById('signUp');
+    const signInButton = document.getElementById('signIn');
+    const main = document.getElementById('main');
+
+    signUpButton.addEventListener('click', () => {
+      main.classList.add('right-panel-active');
+      console.log("click1");
+    });
+    signInButton.addEventListener('click', () => {
+      console.log("click");
+      main.classList.remove('right-panel-active');
+    });
+  </script>
+
+  <!-- babloo js -->
+
+  <script>
+	const API_BASE_URL = "https://onesimulation.org.in/api";
+    function handleClick(){
+      window.location.href = "forgetPassword.html";
+    }
+
+    // Signup event listener with improved error handling
+    document.getElementById('signupform')?.addEventListener('submit', async function(event) {
+      event.preventDefault(); // Prevent the default form submission
+
+      // Get the values from the form inputs
+      const fullname = document.getElementById("fullname").value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      let token = "";
+      console.log("Signup data:", fullname, email, password);
+
+      try {
+        // Send a POST request to the server for signup
+        const response = await fetch(`${API_BASE_URL}/signup`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fullname, email, password })
+        });
+
+        // Check if the response is not OK
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(errorText);
+        }
+
+        // Parse the JSON response
+        const result = await response.json();
+        console.log("Signup response:", result);
+
+        if(result.token){
+          token = result.token;
+          localStorage.setItem('token', result.token);
+        }
+      } catch (error) {
+        console.error("Error during signup:", error);
+        alert("Signup failed: " + error.message);
+      }
+      
+      if(token){
+        window.location.href = "teachers.html";
+      } else {
+        alert("Something went wrong on server side");
+      }
+    });
+
+    // Login event listener with improved error handling
+    document.getElementById('signinform')?.addEventListener('submit', async function(event) {
+      event.preventDefault(); // Prevent the default form submission
+
+      // Get the values from the form inputs
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      console.log("Login data:", email, password);
+
+      try {
+        // Send a POST request to the server for login
+        const response = await fetch(`${API_BASE_URL}/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        // If the response is not OK, handle it as text
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(errorText);
+        }
+
+        const result = await response.json();
+        console.log("Login response:", result);
+        if(result.token){
+          localStorage.setItem('token', result.token);
+        }
+      } catch (error) {
+        console.error("Error during login:", error);
+        alert("Login failed: " + error.message);
+      }
+      
+      if(localStorage.getItem("token")){
+        window.location.href = "teachers.html";
+      }
+    });
+  </script>
+</body>
+</html>
+
